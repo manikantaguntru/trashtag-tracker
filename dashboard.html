@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TrashTag Tracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="dashboard">
+        <div class="dashboard-header">
+            <h1>🎯 Your Dashboard</h1>
+            <p>Welcome, <strong>{{ session.username }}</strong>!</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>🏆 Profile Stats</h3>
+                <div class="profile-stat">
+                    <p>Total Points: <strong>{{ user.total_points }}</strong></p>
+                    <p>Rank: <strong>{{ user.rank }}</strong></p>
+                    <p>Member Since: <strong>{{ user.created_at }}</strong></p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🎖️ Achievements</h3>
+                <div class="achievements-list">
+                    {% if achievements %}
+                        {% for achievement in achievements %}
+                            <div class="badge">
+                                <span>{{ achievement.badge_name }}</span>
+                                <span class="badge-icon">{{ achievement.icon }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>Complete cleanups to earn badges!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card full-width">
+            <h3>📋 Recent Activities</h3>
+            {% if activities %}
+                <table class="activities-table">
+                    <thead>
+                        <tr>
+                            <th>Site</th>
+                            <th>Trash Collected</th>
+                            <th>Points Earned</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in activities %}
+                            <tr>
+                                <td><a href="/site/{{ activity.site_id }}">{{ activity.site_name }}</a></td>
+                                <td>{{ activity.trash_collected }} kg</td>
+                                <td><strong>+{{ activity.points_earned }}</strong></td>
+                                <td>{{ activity.activity_date }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No activities yet. <a href="/create-cleanup">Create your first cleanup!</a></p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

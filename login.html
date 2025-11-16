@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TrashTag Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <h1>🔐 Login</h1>
+        <p>Welcome back to TrashTag Tracker</p>
+        
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+        
+        <p class="auth-link">Don't have an account? <a href="/register">Register here</a></p>
+    </div>
+</div>
+{% endblock %}

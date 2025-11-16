@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.site_name }} - TrashTag Tracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="site-detail">
+        <div class="site-header">
+            <h1>{{ site.site_name }}</h1>
+            <p class="site-status" style="color: {% if site.status == 'completed' %}green{% else %}orange{% endif %}">
+                Status: <strong>{{ site.status | upper }}</strong>
+            </p>
+        </div>
+        
+        <div class="site-grid">
+            <div class="card">
+                <h3>📸 Photos</h3>
+                <div class="photo-upload">
+                    {% if site.before_image %}
+                        <div class="photo-box">
+                            <h4>Before</h4>
+                            <img src="/{{ site.before_image }}" alt="Before cleanup">
+                        </div>
+                    {% else %}
+                        <div class="photo-box empty">
+                            <h4>Before</h4>
+                            <form class="upload-form" enctype="multipart/form-data">
+                                <input type="file" id="before-photo" name="photo" accept="image/*">
+                                <button type="button" class="btn btn-secondary" onclick="uploadPhoto({{ site.id }}, 'before')">📷 Upload Before</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    
+                    {% if site.after_image %}
+                        <div class="photo-box">
+                            <h4>After</h4>
+                            <img src="/{{ site.after_image }}" alt="After cleanup">
+                        </div>
+                    {% else %}
+                        <div class="photo-box empty">
+                            <h4>After</h4>
+                            <form class="upload-form" enctype="multipart/form-data">
+                                <input type="file" id="after-photo" name="photo" accept="image/*">
+                                <button type="button" class="btn btn-secondary" onclick="uploadPhoto({{ site.id }}, 'after')">📷 Upload After</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📊 Statistics</h3>
+                <div class="stats-detail">
+                    <p>📦 Trash Bags: <strong>{{ site.trash_bags }}</strong></p>
+                    <p>♻️ Plastic Weight: <strong>{{ site.plastic_weight }} kg</strong></p>
+                    <p>📍 Location: <strong>{{ site.latitude }}, {{ site.longitude }}</strong></p>
+                    <p>📅 Created: <strong>{{ site.created_at }}</strong></p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🏷️ QR Code</h3>
+                {% if site.qr_code %}
+                    <div class="qr-code">
+                        <img src="data:image/png;base64,{{ site.qr_code }}" alt="QR Code">
+                        <p>Scan to verify this cleanup</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card full-width">
+            <h3>📝 Log Cleanup</h3>
+            <form id="cleanup-form" class="cleanup-log-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="trash-bags">Trash Bags Collected</label>
+                        <input type="number" id="trash-bags" name="trash_bags" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="plastic-weight">Plastic Weight (kg)</label>
+                        <input type="number" id="plastic-weight" name="plastic_weight" min="0" step="0.1" value="0">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="logCleanup({{ site.id }})">✅ Log Cleanup</button>
+            </form>
+        </div>
+        
+        <div class="card full-width">
+            <h3>👥 Activity Feed</h3>
+            {% if activities %}
+                <table class="activities-table">
+                    <thead>
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Trash Collected</th>
+                            <th>Points</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in activities %}
+                            <tr>
+                                <td>{{ activity.username }}</td>
+                                <td>{{ activity.trash_collected }} kg</td>
+                                <td>+{{ activity.points_earned }}</td>
+                                <td>{{ activity.activity_date }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No activities yet. Be the first to clean up!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function uploadPhoto(siteId, photoType) {
+        const fileInput = document.getElementById(photoType + '-photo');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            alert('Please select a file');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('photo', file);
+        
+        fetch(`/api/upload-photo/${siteId}/${photoType}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('Photo uploaded successfully');
+                location.reload();
+            }
+        });
+    }
+    
+    function logCleanup(siteId) {
+        const trashBags = parseFloat(document.getElementById('trash-bags').value);
+        const plasticWeight = parseFloat(document.getElementById('plastic-weight').value);
+        
+        fetch(`/api/log-cleanup/${siteId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                trash_bags: trashBags,
+                plastic_weight: plasticWeight
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert(`✅ Cleanup logged!\n💨 CO₂ Saved: ${data.impact.co2_saved} kg\n🏆 Points Earned: ${data.impact.points}`);
+                location.reload();
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Home - TrashTag Tracker{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1>🌍 Join the TrashTag Movement</h1>
+        <p>Clean up your community and track your environmental impact in real-time</p>
+        {% if not session.user_id %}
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary">Get Started</a>
+                <a href="/leaderboard" class="btn btn-secondary">View Leaderboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">♻️</div>
+                <h3>Total Cleanups</h3>
+                <p class="stat-number" id="total-cleanups">{{ total_cleanups }}</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🗑️</div>
+                <h3>Trash Collected</h3>
+                <p class="stat-number" id="total-bags">{{ total_bags }} bags</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💨</div>
+                <h3>CO₂ Saved</h3>
+                <p class="stat-number" id="co2-saved">0 kg</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌱</div>
+                <h3>Community Members</h3>
+                <p class="stat-number" id="total-users">0</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="map-section">
+    <div class="container">
+        <h2>🗺️ Active Cleanup Sites</h2>
+        <div id="map"></div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script>
+    const sites = {{ sites | safe }};
+    
+    // Initialize map
+    const map = L.map('map').setView([17.3850, 78.4867], 13); // Default to Hyderabad
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Add cleanup site markers
+    sites.forEach(site => {
+        const color = site.status === 'completed' ? 'green' : 'red';
+        const icon = L.divIcon({
+            html: `<div style="background-color: ${color}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">📍</div>`,
+            iconSize: [30, 30]
+        });
+        
+        L.marker([site.latitude, site.longitude], { icon }).addTo(map)
+            .bindPopup(`<b>${site.site_name}</b><br>${site.status}<br><a href="/site/${site.id}">View Details</a>`);
+    });
+    
+    // Load stats
+    fetch('/api/stats')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('total-users').textContent = data.total_users;
+            document.getElementById('co2-saved').textContent = data.co2_saved + ' kg';
+        });
+</script>
+{% endblock %}

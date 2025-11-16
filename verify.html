@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Cleanup - TrashTag Tracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="verify-container">
+        <h1>✅ Verify Cleanup</h1>
+        <p>Site: <strong>{{ site.site_name }}</strong></p>
+        
+        <div class="verify-box">
+            <h2>📍 {{ site.site_name }}</h2>
+            <p>{{ site.description }}</p>
+            
+            <div class="site-info">
+                <p>📌 Coordinates: {{ site.latitude }}, {{ site.longitude }}</p>
+                <p>Status: <strong style="color: {% if site.status == 'completed' %}green{% else %}orange{% endif %}">{{ site.status | upper }}</strong></p>
+            </div>
+            
+            <a href="/site/{{ site.id }}" class="btn btn-primary btn-full">View Full Details & Log Cleanup</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
