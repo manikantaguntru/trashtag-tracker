@@ -1,2 +1,2 @@
-# trashtag-tracker
+# trashtag tracker
 "Environmental cleanup tracking system"
